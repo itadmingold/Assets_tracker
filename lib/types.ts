@@ -282,7 +282,10 @@ export interface PurchaseOrder {
   expectedDate: string | null;
   department: string;
   requestedBy: string;
+  /** Absent from an older server. */
+  madeBy?: string;
   approvedBy: string;
+  approvedDate?: string | null;
 
   terms: string[];
   notes: string;
