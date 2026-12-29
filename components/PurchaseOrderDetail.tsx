@@ -365,7 +365,9 @@ export default function PurchaseOrderDetail({ id }: { id: string }) {
           <Pair label="Other reference(s)" value={order.otherReference} />
           <Pair label="Department" value={order.department} />
           <Pair label="Requested by" value={order.requestedBy} />
+          <Pair label="Make by" value={order.madeBy} />
           <Pair label="Approved by" value={order.approvedBy} />
+          <Pair label="Approved date" value={shortDate(order.approvedDate)} />
           <Pair label="Created" value={shortDate(order.createdAt)} />
           <Pair label="Last updated" value={shortDate(order.updatedAt)} />
         </dl>

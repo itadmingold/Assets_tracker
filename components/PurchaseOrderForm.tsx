@@ -168,7 +168,9 @@ interface FormState {
   expectedDate: string;
   department: string;
   requestedBy: string;
+  madeBy: string;
   approvedBy: string;
+  approvedDate: string;
   notes: string;
 }
 
@@ -220,7 +222,9 @@ function initialState(po?: PurchaseOrder): FormState {
     expectedDate: dateInput(po?.expectedDate),
     department: po?.department ?? "",
     requestedBy: po?.requestedBy ?? "",
+    madeBy: po?.madeBy ?? "",
     approvedBy: po?.approvedBy ?? "",
+    approvedDate: dateInput(po?.approvedDate),
     notes: po?.notes ?? "",
   };
 }
@@ -769,7 +773,7 @@ export default function PurchaseOrderForm({
     )
       next.expectedDate = "Delivery cannot be before the order date";
 
-    // Contact person, phone and a per-line HSN/SAC code are only enforced when
+    // Contact person, phone, made by/approval and a per-line HSN/SAC code are only enforced when
     // raising a new order - an older order saved before this rule existed can
     // still be opened and re-saved without being forced to backfill data that
     // didn't used to be asked for.
@@ -778,6 +782,9 @@ export default function PurchaseOrderForm({
       if (!form.supplier.contactPerson.trim())
         next.supplierContact = "Enter a contact person";
       if (!form.supplier.phone.trim()) next.supplierPhone = "Enter a phone number";
+      if (!form.madeBy.trim()) next.madeBy = "Enter who made this order";
+      if (!form.approvedBy.trim()) next.approvedBy = "Enter who approved this order";
+      if (!form.approvedDate) next.approvedDate = "Enter the approval date";
       for (const row of pricedRows) {
         if (!row.hsnCode.trim()) nextRowErrors[row.key] = "HSN/SAC is required";
       }
@@ -810,7 +817,9 @@ export default function PurchaseOrderForm({
     fd.append("expectedDate", form.expectedDate);
     fd.append("department", form.department.trim());
     fd.append("requestedBy", form.requestedBy.trim());
+    fd.append("madeBy", form.madeBy.trim());
     fd.append("approvedBy", form.approvedBy.trim());
+    fd.append("approvedDate", form.approvedDate);
     fd.append("notes", form.notes.trim());
 
     fd.append("buyer", JSON.stringify(form.buyer));
@@ -1651,10 +1660,26 @@ export default function PurchaseOrderForm({
                 ))}
               </Select>
             </Field>
-            <Field label="Approved by">
+            <Field label="Make by" required={!isEdit} error={errors.madeBy}>
+              <Input
+                value={form.madeBy}
+                invalid={!!errors.madeBy}
+                onChange={(e) => set("madeBy", e.target.value)}
+              />
+            </Field>
+            <Field label="Approved by" required={!isEdit} error={errors.approvedBy}>
               <Input
                 value={form.approvedBy}
+                invalid={!!errors.approvedBy}
                 onChange={(e) => set("approvedBy", e.target.value)}
+              />
+            </Field>
+            <Field label="Approved date" required={!isEdit} error={errors.approvedDate}>
+              <Input
+                type="date"
+                value={form.approvedDate}
+                invalid={!!errors.approvedDate}
+                onChange={(e) => set("approvedDate", e.target.value)}
               />
             </Field>
           </div>
